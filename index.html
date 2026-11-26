@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+<title>Терра Инкогнита — дегустация экзотики</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f5efe6; color: #2a2018; line-height: 1.5; padding: 32px 24px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  header { border-bottom: 2px solid #c9924a; padding-bottom: 20px; margin-bottom: 28px; }
+  h1 { font-size: 32px; color: #6a3f10; font-weight: 700; }
+  h1 small { display: block; font-size: 14px; color: #8a7a62; font-weight: 400; margin-top: 8px; }
+  h2 { font-size: 16px; color: #6a3f10; margin: 32px 0 14px; text-transform: uppercase; letter-spacing: 1.5px; }
+  h2::before { content: "✦ "; color: #c9924a; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .dish { background: #fffaf2; border: 1px solid #e8dcc8; border-radius: 8px; padding: 14px 16px; transition: border-color .15s; }
+  .dish:hover { border-color: #c9924a; }
+  .dish .name { color: #6a3f10; font-weight: 700; font-size: 15px; }
+  .dish .desc { font-size: 12px; color: #8a7a62; margin-top: 4px; }
+  .dish .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-top: 8px; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .tag.drink { background: #d8f0d8; color: #2a6a2a; }
+  .tag.food  { background: #f8d8c8; color: #8a3a10; }
+  .tag.dessert { background: #f0d8e8; color: #8a2a6a; }
+
+  .passes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .pass { background: #fffaf2; border: 2px solid #e8dcc8; border-radius: 10px; padding: 20px; cursor: pointer; transition: all .15s; position: relative; }
+  .pass:hover { border-color: #c9924a; transform: translateY(-2px); }
+  .pass.selected { border-color: #c9924a; background: #fff5e0; box-shadow: 0 4px 12px rgba(201,146,74,.15); }
+  .pass.selected::after {
+    content: "✓"; position: absolute; top: 12px; right: 14px;
+    background: #c9924a; color: white; width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
+  }
+  .pass .title { font-size: 17px; color: #6a3f10; font-weight: 700; }
+  .pass .qty { font-size: 12px; color: #8a7a62; margin: 8px 0 12px; }
+  .pass .price { font-size: 24px; color: #c9924a; font-weight: 800; }
+  .pass .price small { font-size: 12px; color: #8a7a62; font-weight: 500; margin-left: 4px; }
+  .pass .extra-guest { font-size: 12px; color: #8a7a62; margin-top: 4px; }
+  .pass .slots { font-size: 11px; color: #8a7a62; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e8dcc8; }
+
+  .slots-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot { background: #fffaf2; border: 1px solid #e8dcc8; color: #2a2018; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all .15s; }
+  .slot:hover { border-color: #c9924a; }
+  .slot.selected { background: #c9924a; color: white; border-color: #c9924a; }
+
+  .extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .extra { display: flex; align-items: center; gap: 12px; background: #fffaf2; border: 1px solid #e8dcc8; padding: 12px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all .15s; }
+  .extra:hover { border-color: #c9924a; }
+  .extra input { accent-color: #c9924a; width: 16px; height: 16px; }
+  .extra .price { margin-left: auto; color: #c9924a; font-weight: 700; font-size: 13px; }
+
+  .guests { display: flex; align-items: center; gap: 14px; }
+  .guests button { width: 40px; height: 40px; border-radius: 6px; background: #fffaf2; color: #6a3f10; border: 1px solid #e8dcc8; font-size: 20px; cursor: pointer; font-weight: 600; }
+  .guests button:hover { border-color: #c9924a; background: #fff5e0; }
+  .guests span { font-size: 20px; font-weight: 700; min-width: 28px; text-align: center; color: #6a3f10; }
+  .guests-note { font-size: 12px; color: #8a7a62; margin-top: 8px; }
+
+  .cart { background: #fffaf2; border: 2px solid #c9924a; border-radius: 10px; padding: 24px; margin-top: 36px; }
+  .cart h3 { color: #6a3f10; font-size: 15px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1.5px; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: #6a5a42; }
+  .row .note-sm { font-size: 11px; color: #a89880; margin-left: 6px; }
+  .row.total { border-top: 2px solid #e8dcc8; margin-top: 12px; padding-top: 14px; font-size: 22px; color: #2a2018; font-weight: 800; }
+  .row.total span:last-child { color: #c9924a; }
+  .btn { width: 100%; margin-top: 18px; background: #c9924a; color: white; border: none; padding: 15px; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1.5px; transition: background .15s; }
+  .btn:hover:not(:disabled) { background: #a87838; }
+  .btn:disabled { background: #d8d0c0; color: #a89880; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: #8a7a62; border: 1px solid #e8dcc8; }
+  .btn.ghost:hover { border-color: #c9924a; color: #6a3f10; background: #fff5e0; }
+  .btn-hint { text-align: center; font-size: 12px; color: #c9924a; margin-top: 8px; font-weight: 600; }
+
+  .pay-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .back { background: none; border: 1px solid #e8dcc8; color: #6a3f10; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .back:hover { border-color: #c9924a; background: #fff5e0; }
+  .pay-title { font-size: 20px; color: #6a3f10; font-weight: 700; }
+
+  .pay-layout { display: grid; grid-template-columns: 1fr 400px; gap: 24px; align-items: start; }
+  @media (max-width: 860px) { .pay-layout { grid-template-columns: 1fr; } }
+
+  .steps {
+    background: #fff5e0; border: 2px solid #c9924a; border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 20px;
+  }
+  .steps .steps-title {
+    font-size: 13px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5px; color: #6a3f10; margin-bottom: 14px;
+  }
+  .step { display: flex; gap: 14px; padding: 8px 0; align-items: flex-start; }
+  .step:not(:last-child) { border-bottom: 1px dashed #e8dcc8; }
+  .step .num {
+    flex: 0 0 28px; height: 28px; border-radius: 50%;
+    background: #c9924a; color: white; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .step .txt { font-size: 13px; color: #4a3a28; line-height: 1.5; padding-top: 4px; }
+  .step .txt b { color: #6a3f10; }
+  .step .txt .amount { color: #c9924a; font-weight: 800; font-size: 15px; }
+
+  .pay-card {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #2a2018, #4a3828);
+    border-radius: 14px; padding: 28px 26px; color: #f5ede0;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  }
+  .pay-card .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .pay-card .brand-name { font-size: 15px; font-weight: 700; color: #e8c988; letter-spacing: 1px; }
+  .pay-card .brand-logo { font-size: 11px; color: #c9a05a; letter-spacing: 2px; font-weight: 700; }
+  .pay-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #c9a05a; margin-bottom: 8px; }
+  .card-number {
+    font-family: "Courier New", monospace;
+    font-size: 26px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #f5ede0 !important;
+    -webkit-text-fill-color: #f5ede0;
+    text-decoration: none !important;
+    user-select: text;
+    cursor: pointer;
+  }
+  .card-number:hover { color: #e8c988 !important; -webkit-text-fill-color: #e8c988; }
+  .card-meta { display: flex; justify-content: space-between; font-size: 12px; color: #b8a888; }
+  .card-meta div span { display: block; color: #f5ede0; font-size: 13px; margin-top: 3px; font-weight: 600; }
+  .copy-btn {
+    margin-top: 20px; width: 100%; background: rgba(201,146,74,.2);
+    border: 1px solid #c9a05a; color: #e8c988; padding: 11px;
+    border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .copy-btn:hover { background: rgba(201,146,74,.35); }
+
+  .timer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(201,146,74,.2); font-size: 13px; color: #b8a888; }
+  .timer b { font-family: "Courier New", monospace; font-size: 18px; color: #e8c988; letter-spacing: 1px; }
+
+  .pay-summary { background: #fffaf2; border: 1px solid #e8dcc8; border-radius: 10px; padding: 24px; }
+  .pay-summary h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: #6a3f10; margin-bottom: 16px; }
+  .pay-summary .row { font-size: 13px; }
+
+  .pay-warning {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-top: 14px; padding: 12px 14px;
+    background: #fff0e8; border-left: 4px solid #e87a5a;
+    border-radius: 4px; font-size: 12px; color: #8a3a1a;
+    line-height: 1.5; font-weight: 600;
+  }
+  .pay-warning .icon {
+    flex: 0 0 20px; height: 20px; border-radius: 50%;
+    background: #e87a5a; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px;
+  }
+
+  .note { margin-top: 14px; padding: 12px 14px; background: #fff5e0; border-left: 3px solid #c9924a; border-radius: 4px; font-size: 12px; color: #6a5a42; line-height: 1.5; }
+  .note b { color: #6a3f10; }
+
+  .ticket { background: #fffaf2; border: 2px dashed #c9924a; border-radius: 12px; padding: 26px; margin-top: 20px; font-family: "Courier New", monospace; max-width: 640px; }
+  .ticket h3 { color: #c9924a; font-size: 18px; text-align: center; margin-bottom: 18px; letter-spacing: 1px; }
+  .ticket .line { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .ticket .line span:first-child { color: #8a7a62; }
+  .ticket .barcode { text-align: center; margin-top: 18px; font-size: 11px; letter-spacing: 3px; color: #c9924a; }
+  .ticket .receipt-note {
+    margin-top: 16px; padding: 12px 14px;
+    background: #fff5e0; border-left: 3px solid #c9924a;
+    border-radius: 4px; font-size: 12px; color: #6a5a42;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .ticket .receipt-note b { color: #6a3f10; }
+  .hint { font-size: 12px; color: #8a7a62; margin-top: 8px; }
+
+  /* Модалка копирования */
+  #copyModal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px;
+  }
+  #copyModal .modal-card {
+    background: #fffaf2; border-radius: 14px;
+    padding: 26px 24px; max-width: 420px; width: 100%;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3);
+    text-align: center;
+  }
+  #copyModal .modal-title {
+    font-size: 16px; font-weight: 800; color: #6a3f10; margin-bottom: 8px;
+  }
+  #copyModal .modal-sub {
+    font-size: 12px; color: #8a7a62; margin-bottom: 18px; line-height: 1.5;
+  }
+  #copyModal .modal-num {
+    font-family: "Courier New", monospace;
+    font-size: 20px; letter-spacing: 2px; font-weight: 700;
+    color: #6a3f10; background: #fff5e0;
+    border: 2px solid #c9924a; border-radius: 8px;
+    padding: 14px 10px; margin-bottom: 16px;
+    user-select: all; -webkit-user-select: all;
+    cursor: pointer;
+  }
+  #copyModal .modal-btn {
+    width: 100%; background: #c9924a; color: white;
+    border: none; padding: 12px; border-radius: 6px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  #copyModal .modal-btn:hover { background: #a87838; }
+</style>
+
+
+<div class="wrap">
+
+  <header>
+    <h1>Терра Инкогнита
+      <small>Дегустация экзотических вкусов · Москва, ул. Петровка, 15, стр. 1 · м. Кузнецкий Мост · ежедневно 12:00–21:00</small>
+    </h1>
+  </header>
+
+  <!-- ЭКРАН 1: БРОНИРОВАНИЕ -->
+  <div class="view active" id="viewBooking">
+
+    <h2>Что в меню</h2>
+    <div class="menu-grid" id="menu"></div>
+
+    <h2>1. Выберите пропуск</h2>
+    <div class="passes" id="passes"></div>
+
+    <h2>2. Время сеанса</h2>
+    <div class="slots-grid" id="slots"></div>
+    <p class="hint">Сеансы сегодня, 26.11.2026. Последний старт — в 20:00. Отмена бесплатно за 2 часа.</p>
+
+    <h2>3. Количество гостей</h2>
+    <div class="guests">
+      <button type="button" id="minus">−</button>
+      <span id="guestCount">1</span>
+      <button type="button" id="plus">+</button>
+    </div>
+    <p class="guests-note" id="guestsNote">Первый гость — по полной стоимости, каждый следующий — со скидкой 75%</p>
+
+    <h2>4. Дополнительно</h2>
+    <div class="extras" id="extras"></div>
+
+    <div class="cart">
+      <h3>Ваш заказ</h3>
+      <div id="cartRows"></div>
+      <div class="row total"><span>Итого</span><span id="total">0 ₽</span></div>
+      <button type="button" class="btn" id="checkout" disabled="">Перейти к оплате</button>
+      <p class="btn-hint" id="btnHint">Выберите пропуск и время сеанса</p>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ОПЛАТА -->
+  <div class="view" id="viewPayment">
+    <div class="pay-head">
+      <button type="button" class="back" id="backBtn">← Назад</button>
+      <div class="pay-title">Оплата пропуска</div>
+    </div>
+
+    <div class="pay-layout">
+      <div>
+        <div class="steps">
+          <div class="steps-title">Как оплатить — 3 шага</div>
+          <div class="step">
+            <div class="num">1</div>
+            <div class="txt">Переведите <span class="amount" id="stepAmount">0 ₽</span> на карту <b>2202 2088 5991 1860</b> (Руслан) в приложении своего банка.</div>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <div class="txt">В назначении платежа укажите номер брони — он появится в билете после подтверждения. Сохраните чек.</div>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <div class="txt">Вернитесь сюда и нажмите кнопку <b>«Подтвердить оплату»</b> ниже.</div>
+          </div>
+        </div>
+
+        <div class="pay-card">
+          <div class="brand">
+            <div class="brand-name">Терра Инкогнита</div>
+            <div class="brand-logo">МИР</div>
+          </div>
+          <div class="label">Перевод по номеру карты</div>
+          <div class="card-number" id="cardNum" title="Нажмите, чтобы выделить номер">2202 2088 5991 1860</div>
+          <div class="card-meta">
+            <div>Получатель<span>Руслан</span></div>
+            <div>Банк<span>ПАО «Сбербанк»</span></div>
+          </div>
+          <button type="button" class="copy-btn" id="copyBtn">Скопировать номер карты</button>
+          <div class="timer">Резерв брони <b id="timer">15:00</b></div>
+        </div>
+      </div>
+
+      <div class="pay-summary">
+        <h3>К оплате</h3>
+        <div id="payRows"></div>
+        <div class="row total"><span>Итого</span><span id="payTotal">0 ₽</span></div>
+
+        <button type="button" class="btn" id="confirmPay">Подтвердить оплату</button>
+
+        <div class="pay-warning">
+          <div class="icon">!</div>
+          <div>Сначала переведите сумму на карту. Кнопку «Подтвердить» нажимайте только после того, как деньги отправлены и вы сохранили чек.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: БИЛЕТ -->
+  <div class="view" id="viewTicket">
+    <h2>Бронь подтверждена</h2>
+    <div class="ticket" id="ticket"></div>
+    <button type="button" class="btn ghost" id="restart" style="max-width:640px">Оформить ещё один пропуск</button>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const DISHES = [
+    { name: "Матча церемониальная", desc: "Взбитый зелёный чай, Удзи, Япония", tag: "drink", tagLabel: "напиток" },
+    { name: "Лимонад юдзу-лемонграсс", desc: "Цитрус юдзу, лемонграсс, лёд", tag: "drink", tagLabel: "напиток" },
+    { name: "Чай масала", desc: "Чёрный чай со специями и молоком", tag: "drink", tagLabel: "напиток" },
+    { name: "Комбуча с маракуйей", desc: "Ферментированный чай, тропики", tag: "drink", tagLabel: "напиток" },
+    { name: "Мангостин свежий", desc: "Королева фруктов, Таиланд", tag: "food", tagLabel: "еда" },
+    { name: "Личи охлаждённый", desc: "Сочный, цветочный аромат", tag: "food", tagLabel: "еда" },
+    { name: "Питахайя", desc: "Драконий фрукт, Вьетнам", tag: "food", tagLabel: "еда" },
+    { name: "Джекфрут", desc: "Крупнейший плод, сладкие дольки", tag: "food", tagLabel: "еда" },
+    { name: "Том-кха", desc: "Тайский кокосовый суп с лемонграссом", tag: "food", tagLabel: "еда" },
+    { name: "Моти с матчей", desc: "Рисовое пирожное, японский десерт", tag: "dessert", tagLabel: "десерт" },
+    { name: "Манговый стики-райс", desc: "Клейкий рис, кокос, манго", tag: "dessert", tagLabel: "десерт" },
+    { name: "Лукум с розой и фисташкой", desc: "Турецкая сладость, розовая вода", tag: "dessert", tagLabel: "десерт" },
+    { name: "Панна-котта с маракуйей", desc: "Сливочный десерт, кислый топпинг", tag: "dessert", tagLabel: "десерт" },
+  ];
+
+  const PASSES = [
+    { id: 1, title: "Пробный сет", qty: "3 мини-порции: напиток + еда + десерт", price: 800, guestExtra: 200,
+      slots: ["12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"] },
+    { id: 2, title: "Дегустационная экспедиция", qty: "6 мини-порций + пояснения гида", price: 1500, guestExtra: 350,
+      slots: ["12:30","14:00","15:30","17:00","18:30","20:00"] },
+    { id: 3, title: "Полное погружение", qty: "9 мини-порций + гид + памятный браслет", price: 2400, guestExtra: 500,
+      slots: ["12:00","14:00","16:00","18:00","20:00"] },
+  ];
+
+  const EXTRAS = [
+    { id: "photo",  label: "Фото у стола", price: 200 },
+    { id: "spices", label: "Набор специй домой", price: 300 },
+    { id: "allergy", label: "Гипоаллергенная замена", price: 200 },
+    { id: "window", label: "Столик у окна", price: 250 },
+  ];
+
+  const state = {
+    pass: null,
+    slot: null,
+    guests: 1,
+    extras: new Set(),
+    timerId: null,
+    secondsLeft: 900
+  };
+
+  // === Меню ===
+  const menuEl = document.getElementById("menu");
+  DISHES.forEach(function(d) {
+    const el = document.createElement("div");
+    el.className = "dish";
+    el.innerHTML = '<div class="name">' + d.name + '</div>' +
+      '<div class="desc">' + d.desc + '</div>' +
+      '<span class="tag ' + d.tag + '">' + d.tagLabel + '</span>';
+    menuEl.appendChild(el);
+  });
+
+  // === Пропуска ===
+  const passesEl = document.getElementById("passes");
+  PASSES.forEach(function(p) {
+    const el = document.createElement("div");
+    el.className = "pass";
+    el.dataset.id = p.id;
+    el.innerHTML = '<div class="title">' + p.title + '</div>' +
+      '<div class="qty">' + p.qty + '</div>' +
+      '<div class="price">' + p.price.toLocaleString("ru") + ' ₽<small>за гостя</small></div>' +
+      '<div class="extra-guest">+ доп. гость ' + p.guestExtra + ' ₽</div>' +
+      '<div class="slots">Слоты: ' + p.slots[0] + ' – ' + p.slots[p.slots.length - 1] + '</div>';
+    el.addEventListener("click", function() { selectPass(p); });
+    passesEl.appendChild(el);
+  });
+
+  function selectPass(p) {
+    state.pass = p;
+    state.slot = p.slots[0];
+    document.querySelectorAll(".pass").forEach(function(el) {
+      el.classList.toggle("selected", Number(el.dataset.id) === p.id);
+    });
+    renderSlots();
+    updateCart();
+  }
+
+  function renderSlots() {
+    const slotsEl = document.getElementById("slots");
+    slotsEl.innerHTML = "";
+    if (!state.pass) {
+      slotsEl.innerHTML = '<span style="color:#8a7a62;font-size:14px">Сначала выберите пропуск</span>';
+      return;
+    }
+    state.pass.slots.forEach(function(s) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot" + (s === state.slot ? " selected" : "");
+      b.textContent = s;
+      b.addEventListener("click", function() {
+        state.slot = s;
+        document.querySelectorAll(".slot").forEach(function(x) {
+          x.classList.toggle("selected", x.textContent === s);
+        });
+        updateCart();
+      });
+      slotsEl.appendChild(b);
+    });
+  }
+  renderSlots();
+
+  // === Гости ===
+  document.getElementById("plus").addEventListener("click", function() {
+    state.guests++;
+    document.getElementById("guestCount").textContent = state.guests;
+    updateCart();
+  });
+  document.getElementById("minus").addEventListener("click", function() {
+    if (state.guests > 1) state.guests--;
+    document.getElementById("guestCount").textContent = state.guests;
+    updateCart();
+  });
+
+  // === Допы ===
+  const extrasEl = document.getElementById("extras");
+  EXTRAS.forEach(function(e) {
+    const label = document.createElement("label");
+    label.className = "extra";
+    label.innerHTML = '<input type="checkbox" data-id="' + e.id + '">' +
+      '<span>' + e.label + '</span><span class="price">' + e.price + ' ₽</span>';
+    label.querySelector("input").addEventListener("change", function(ev) {
+      if (ev.target.checked) state.extras.add(e.id);
+      else state.extras.delete(e.id);
+      updateCart();
+    });
+    extrasEl.appendChild(label);
+  });
+
+  function calcPassCost() {
+    if (!state.pass) return 0;
+    return state.pass.price + (state.guests - 1) * state.pass.guestExtra;
+  }
+
+  function calcTotal() {
+    let t = calcPassCost();
+    EXTRAS.forEach(function(e) {
+      if (state.extras.has(e.id)) t += e.price;
+    });
+    return t;
+  }
+
+  function updateCart() {
+    const rows = document.getElementById("cartRows");
+    const totalEl = document.getElementById("total");
+    const btn = document.getElementById("checkout");
+    const hint = document.getElementById("btnHint");
+    const guestsNote = document.getElementById("guestsNote");
+    rows.innerHTML = "";
+    let total = 0;
+
+    if (state.pass) {
+      const passCost = calcPassCost();
+      total += passCost;
+      let note = "";
+      if (state.guests > 1) {
+        note = ' <span class="note-sm">(' + state.pass.price + ' + ' + (state.guests - 1) + '×' + state.pass.guestExtra + ')</span>';
+      }
+      rows.innerHTML += '<div class="row"><span>' + state.pass.title + ' × ' + state.guests + ' гост.' + note + '</span><span>' + passCost.toLocaleString("ru") + ' ₽</span></div>';
+      if (state.slot) {
+        rows.innerHTML += '<div class="row"><span>Сеанс</span><span>' + state.slot + '</span></div>';
+      }
+      guestsNote.textContent = 'Доп. гость по этому пропуску: +' + state.pass.guestExtra + ' ₽';
+    } else {
+      rows.innerHTML = '<div class="row"><span style="color:#8a7a62">Пропуск не выбран</span></div>';
+      guestsNote.textContent = 'Первый гость — по полной стоимости, каждый следующий — со скидкой 75%';
+    }
+
+    EXTRAS.forEach(function(e) {
+      if (state.extras.has(e.id)) {
+        total += e.price;
+        rows.innerHTML += '<div class="row"><span>' + e.label + '</span><span>' + e.price + ' ₽</span></div>';
+      }
+    });
+
+    totalEl.textContent = total.toLocaleString("ru") + " ₽";
+
+    const ready = !!(state.pass && state.slot);
+    btn.disabled = !ready;
+    if (ready) {
+      hint.style.display = "none";
+    } else {
+      hint.style.display = "block";
+      hint.textContent = !state.pass ? "Выберите пропуск" : "Выберите время сеанса";
+    }
+  }
+
+  function showView(id) {
+    document.querySelectorAll(".view").forEach(function(v) { v.classList.remove("active"); });
+    document.getElementById(id).classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  // === Переход к оплате ===
+  document.getElementById("checkout").addEventListener("click", function() {
+    if (!state.pass || !state.slot) return;
+
+    const rows = document.getElementById("payRows");
+    rows.innerHTML = "";
+
+    const passCost = calcPassCost();
+    let note = "";
+    if (state.guests > 1) {
+      note = ' <span class="note-sm">(' + state.pass.price + ' + ' + (state.guests - 1) + '×' + state.pass.guestExtra + ')</span>';
+    }
+    rows.innerHTML += '<div class="row"><span>' + state.pass.title + ' × ' + state.guests + note + '</span><span>' + passCost.toLocaleString("ru") + ' ₽</span></div>';
+    rows.innerHTML += '<div class="row"><span>Сеанс</span><span>' + state.slot + '</span></div>';
+    EXTRAS.forEach(function(e) {
+      if (state.extras.has(e.id)) {
+        rows.innerHTML += '<div class="row"><span>' + e.label + '</span><span>' + e.price + ' ₽</span></div>';
+      }
+    });
+    const totalStr = calcTotal().toLocaleString("ru") + " ₽";
+    document.getElementById("payTotal").textContent = totalStr;
+    document.getElementById("stepAmount").textContent = totalStr;
+
+    startTimer();
+    showView("viewPayment");
+  });
+
+  function startTimer() {
+    if (state.timerId) clearInterval(state.timerId);
+    state.secondsLeft = 900;
+    const el = document.getElementById("timer");
+    el.style.color = "#e8c988";
+    function tick() {
+      const m = String(Math.floor(state.secondsLeft / 60)).padStart(2, "0");
+      const s = String(state.secondsLeft % 60).padStart(2, "0");
+      el.textContent = m + ":" + s;
+      if (state.secondsLeft <= 0) {
+        clearInterval(state.timerId);
+        el.textContent = "истёк";
+        el.style.color = "#e87a7a";
+        return;
+      }
+      state.secondsLeft--;
+    }
+    tick();
+    state.timerId = setInterval(tick, 1000);
+  }
+
+  // === Модалка для ручного копирования ===
+  function showCopyModal(num) {
+    let modal = document.getElementById("copyModal");
+    if (modal) return;
+    modal = document.createElement("div");
+    modal.id = "copyModal";
+    modal.innerHTML =
+      '<div class="modal-card">' +
+        '<div class="modal-title">Скопируйте номер карты</div>' +
+        '<div class="modal-sub">Браузер не разрешил авто-копирование. Выделите номер и скопируйте вручную (Ctrl+C или долгое нажатие → «Копировать»).</div>' +
+        '<div class="modal-num" id="copyModalNum">' + num + '</div>' +
+        '<button type="button" class="modal-btn" id="copyModalClose">Понятно</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", function(ev) {
+      if (ev.target === modal || ev.target.id === "copyModalClose") {
+        modal.remove();
+      }
+    });
+    setTimeout(function() {
+      const el = document.getElementById("copyModalNum");
+      if (el && window.getSelection) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }, 50);
+  }
+
+  // === Копирование карты ===
+  document.getElementById("copyBtn").addEventListener("click", function() {
+    const num = document.getElementById("cardNum").textContent.replace(/\s/g, "");
+    const btn = document.getElementById("copyBtn");
+
+    function success() {
+      btn.textContent = "Скопировано ✓";
+      setTimeout(function() { btn.textContent = "Скопировать номер карты"; }, 2000);
+    }
+
+    // 1) Современный API (только HTTPS / localhost)
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(num).then(success).catch(function() { showCopyModal(num); });
+      return;
+    }
+
+    // 2) execCommand через видимую textarea
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = num;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "1px";
+      ta.style.height = "1px";
+      ta.style.padding = "0";
+      ta.style.border = "none";
+      ta.style.outline = "none";
+      ta.style.boxShadow = "none";
+      ta.style.background = "transparent";
+      ta.style.opacity = "0.01";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, num.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) success();
+      else showCopyModal(num);
+    } catch (e) {
+      showCopyModal(num);
+    }
+  });
+
+  // === Клик по номеру — выделить ===
+  document.getElementById("cardNum").addEventListener("click", function() {
+    const el = this;
+    if (window.getSelection) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    const btn = document.getElementById("copyBtn");
+    const original = btn.textContent;
+    btn.textContent = "Номер выделен — Ctrl+C";
+    setTimeout(function() { btn.textContent = original; }, 2500);
+  });
+
+  // === Подтверждение оплаты ===
+  document.getElementById("confirmPay").addEventListener("click", function() {
+    if (!state.pass || !state.slot) return;
+    if (state.timerId) clearInterval(state.timerId);
+
+    const ticket = document.getElementById("ticket");
+    const bookingId = "TI-" + Math.floor(100000 + Math.random() * 900000);
+    const total = calcTotal();
+    const extrasList = Array.from(state.extras).map(function(id) {
+      const found = EXTRAS.find(function(e) { return e.id === id; });
+      return found ? found.label : id;
+    }).join(", ") || "—";
+
+    ticket.innerHTML =
+      '<h3>✦ Билет ✦</h3>' +
+      '<div class="line"><span>Бронь</span><span>' + bookingId + '</span></div>' +
+      '<div class="line"><span>Пропуск</span><span>' + state.pass.title + '</span></div>' +
+      '<div class="line"><span>Дата</span><span>26.11.2026</span></div>' +
+      '<div class="line"><span>Время</span><span>' + state.slot + '</span></div>' +
+      '<div class="line"><span>Адрес</span><span>ул. Петровка, 15, стр. 1</span></div>' +
+      '<div class="line"><span>Метро</span><span>Кузнецкий Мост · 3 мин</span></div>' +
+      '<div class="line"><span>Гостей</span><span>' + state.guests + '</span></div>' +
+      '<div class="line"><span>Допы</span><span>' + extrasList + '</span></div>' +
+      '<div class="line"><span>Способ</span><span>Перевод на карту</span></div>' +
+      '<div class="line"><span>Получатель</span><span>Руслан</span></div>' +
+      '<div class="line"><span>Итого</span><span>' + total.toLocaleString("ru") + ' ₽</span></div>' +
+      '<div class="barcode">▮▮▮ ▮▮ ▮▮▮▮ ▮ ▮▮▮ ▮▮ ▮▮▮▮</div>' +
+      '<p class="hint" style="text-align:center;margin-top:14px">Покажите билет администратору на входе. Отмена бесплатно за 2 часа до сеанса.</p>' +
+      '<div class="receipt-note"><b>Важно:</b> сохраните чек о переводе — администратор может попросить его показать. Если возникнут вопросы по оплате, назовите номер брони <b>' + bookingId + '</b>.</div>';
+
+    showView("viewTicket");
+  });
+
+  // === Навигация ===
+  document.getElementById("backBtn").addEventListener("click", function() {
+    if (state.timerId) clearInterval(state.timerId);
+    showView("viewBooking");
+  });
+
+  document.getElementById("restart").addEventListener("click", function() {
+    state.pass = null;
+    state.slot = null;
+    state.guests = 1;
+    state.extras.clear();
+    document.getElementById("guestCount").textContent = "1";
+    document.querySelectorAll(".pass").forEach(function(x) { x.classList.remove("selected"); });
+    document.querySelectorAll(".extra input").forEach(function(x) { x.checked = false; });
+    renderSlots();
+    updateCart();
+    showView("viewBooking");
+  });
+
+  updateCart();
+})();
+</script>
+
+<script></script></body></html>
